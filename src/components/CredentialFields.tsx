@@ -179,15 +179,7 @@ export function PasswordField({
           aria-describedby={`${id}-rules`}
           className={`${inputClass} pr-16`}
         />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-pressed={visible}
-          aria-controls={id}
-          className="absolute inset-y-0 right-2 my-1 rounded-md px-2 text-xs font-medium text-zinc-400 hover:text-zinc-100"
-        >
-          {visible ? "Hide" : "Show"}
-        </button>
+        <ShowToggle visible={visible} onToggle={() => setVisible((v) => !v)} controls={id} />
       </div>
 
       <div className="flex items-center gap-3" aria-live="polite">
@@ -209,6 +201,55 @@ export function PasswordField({
         <RuleList title="Stronger with" rules={check.recommended} optional />
       </div>
       {note && <p className="text-xs text-zinc-500">{note}</p>}
+    </div>
+  );
+}
+
+function ShowToggle({ visible, onToggle, controls }: { visible: boolean; onToggle: () => void; controls: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={visible}
+      aria-controls={controls}
+      aria-label={visible ? "Hide password" : "Show password"}
+      className="absolute inset-y-0 right-2 my-1 rounded-md px-2 text-xs font-medium text-zinc-400 hover:text-zinc-100"
+    >
+      {visible ? "Hide" : "Show"}
+    </button>
+  );
+}
+
+/**
+ * Password entry without rules (logging in, confirming the current password),
+ * with a show/hide toggle.
+ */
+export function CurrentPasswordField({
+  label = "Password",
+  name = "password",
+}: {
+  label?: string;
+  name?: string;
+}) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete="current-password"
+          required
+          maxLength={200}
+          className={`${inputClass} pr-16`}
+        />
+        <ShowToggle visible={visible} onToggle={() => setVisible((v) => !v)} controls={id} />
+      </div>
     </div>
   );
 }

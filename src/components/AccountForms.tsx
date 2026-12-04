@@ -12,7 +12,7 @@ import {
 import { updateCountry } from "@/app/actions/profile";
 import type { Country } from "@/lib/countries";
 import type { Provider } from "@/lib/providers";
-import { PasswordField, UsernameField } from "./CredentialFields";
+import { CurrentPasswordField, PasswordField, UsernameField } from "./CredentialFields";
 import { Field, FormMessage, dangerButton, inputClass, primaryButton, secondaryButton } from "./ui";
 
 export function UsernameForm({ username }: { username: string }) {
@@ -74,7 +74,7 @@ export function ChangePasswordForm({
     <form action={action} className="space-y-4" key={state.success}>
       <FormMessage error={state.error} success={state.success} />
       {hasPassword ? (
-        <Field label="Current password" name="current" type="password" autoComplete="current-password" required />
+        <CurrentPasswordField label="Current password" name="current" />
       ) : (
         <p className="text-sm text-zinc-400">
           You sign in with a connected account. Set a password to also log in with your username or email.
@@ -152,7 +152,7 @@ export function DeleteAccountForm({ hasPassword, username }: { hasPassword: bool
           : `Type your username (${username}) to delete your account and everything in it.`}
       </p>
       {hasPassword ? (
-        <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+        <CurrentPasswordField />
       ) : (
         <Field label="Username" name="confirm" autoComplete="off" required />
       )}

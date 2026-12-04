@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { logIn, signUp, type FormState } from "@/app/actions/auth";
-import { PasswordField, UsernameField } from "./CredentialFields";
+import { CurrentPasswordField, PasswordField, UsernameField } from "./CredentialFields";
 import { Field, FormMessage, primaryButton } from "./ui";
 
 function withNext(path: string, next: string) {
@@ -24,7 +24,7 @@ export function LoginForm({ next }: { next: string }) {
         defaultValue={state.values?.identifier}
         key={state.values?.identifier}
       />
-      <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+      <CurrentPasswordField />
       <button type="submit" disabled={pending} className={`${primaryButton} w-full`}>
         {pending ? "Logging in…" : "Log in"}
       </button>
