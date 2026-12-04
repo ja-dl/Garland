@@ -5,7 +5,8 @@ Built with Next.js 16 (App Router, Cache Components), React 19, TypeScript and T
 
 ## Requirements
 
-- **Node.js 22.13 or newer** (the database uses Node's built-in `node:sqlite`).
+- **Node.js 22.13 or newer** (the database uses Node's built-in `node:sqlite`); `.nvmrc` pins
+  Node 26, the version it's tested on and the one Railway uses.
 - A free **TMDB account and API Read Access Token**. Each person who runs their own copy of
   Garland needs their own token; it is never committed to the repository.
 
@@ -13,6 +14,8 @@ Built with Next.js 16 (App Router, Cache Components), React 19, TypeScript and T
 
 1. Get a TMDB **API Read Access Token** from <https://www.themoviedb.org/settings/api>
    (TMDB asks for an application URL; `http://localhost:3000` is fine for a personal copy).
+   That page also shows a short **API Key**; Garland doesn't need it. Both identify the same TMDB
+   account, and the Read Access Token alone covers everything Garland does.
 2. Copy `.env.example` to `.env.local` and paste the token:
 
    ```
@@ -40,8 +43,8 @@ of the Read Access Token, Node.js too old, or `APP_URL` missing in production.
 | Variable            | Needed?                    | What it does                                                |
 | ------------------- | -------------------------- | ----------------------------------------------------------- |
 | `TMDB_ACCESS_TOKEN` | **Always**                 | Loads all movie data and powers "Continue with TMDB"         |
-| `APP_URL`           | When the site is online    | Public address (e.g. `https://garland.example.com`) used for the TMDB sign-in redirect |
-| `DATABASE_PATH`     | Optional                   | Where the SQLite file lives (default `data/garland.db`)     |
+| `APP_URL`           | Online, unless on Railway  | Public address (e.g. `https://garland.example.com`) used for the TMDB sign-in redirect. On Railway the generated domain is used automatically |
+| `DATABASE_PATH`     | Optional                   | Where the SQLite file lives. Default: the Railway volume if attached, else `data/garland.db` |
 
 Only whoever runs the server sets these. People using the site just sign up.
 
@@ -57,19 +60,37 @@ Only whoever runs the server sets these. People using the site just sign up.
   it. If you change something in another tab or on another device, a Garland tab refreshes itself
   when you come back to it.
 
-## Hosting it for other people
+## Putting it online with Railway
 
-One running copy can serve many users: each signs up for their own Garland account, and
-everyone's library, ratings, lists, preferences and profile picture are kept apart in the database.
-To put it online:
+One running copy serves everyone: visitors just sign up, and each person's library, ratings, lists,
+preferences and profile picture are kept apart in the database. Visitors never need a TMDB token.
 
-- Use a host with a **persistent disk** (a VPS, or Fly.io / Railway / Render with a volume). Serverless
-  hosts such as Vercel don't keep the SQLite file. Point `DATABASE_PATH` at the volume.
-- Serve it over **HTTPS**: in production the session cookie is marked Secure, so logins only work on
-  `https://` (or `http://localhost`).
-- Set `TMDB_ACCESS_TOKEN` and `APP_URL` (your public address, used for the TMDB sign-in redirect) in
-  the host's environment settings instead of `.env.local`.
-- Back up the database file. Login throttling is kept in memory, so run a single server instance.
+1. Push this repository to GitHub.
+2. On <https://railway.com>, create a **New Project → Deploy from GitHub repo** and pick it. Railway
+   detects Node.js (version from `.nvmrc`), runs `npm run build`, then `npm start`. The first build
+   fails until step 3 is done; that's expected.
+3. In the service's **Variables**, add `TMDB_ACCESS_TOKEN` (your API Read Access Token). It's needed
+   during the build too, because the home page is pre-built from TMDB data.
+4. **Add a volume** to the service (right-click the service on the canvas, or ⌘K / Ctrl+K → "Volume"),
+   with any mount path, e.g. `/data`. Garland finds it automatically and keeps its database there.
+   Without a volume, every account is erased on each deploy; the logs say so if it's missing.
+5. In **Settings → Networking**, click **Generate Domain** for a public `https://…up.railway.app`
+   address (or add your own domain). Garland uses that address for the TMDB sign-in automatically;
+   set `APP_URL` only if you use a custom domain.
+6. Optional: in **Settings → Deploy**, set the healthcheck path to `/api/health`.
+7. Redeploy. The deploy logs show `[garland] Database: /data/garland.db` and nothing in red if
+   everything is set.
+
+Things to know:
+
+- Each push to the GitHub branch redeploys. With a volume attached, Railway stops the old copy before
+  starting the new one, so there are a few seconds of downtime per deploy. Data is kept.
+- Keep **one replica** (Railway's default): the database is a single file, and replicas can't share a
+  volume.
+- Back up the volume now and then (Railway has volume backups in the service's settings).
+- Other hosts work the same way if they have a persistent disk: set `TMDB_ACCESS_TOKEN`, point
+  `DATABASE_PATH` at the disk, set `APP_URL`, and serve over HTTPS (logins need it in production).
+  Serverless hosts such as Vercel don't keep the SQLite file.
 
 ## Pages
 

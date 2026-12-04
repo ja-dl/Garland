@@ -31,7 +31,7 @@ async function tmdb<T>(path: string, params: Params = {}): Promise<T> {
   const token = process.env.TMDB_ACCESS_TOKEN;
   if (!token) {
     throw new Error(
-      "TMDB_ACCESS_TOKEN is not set. Copy .env.example to .env.local and paste your TMDB API Read Access Token.",
+      "TMDB_ACCESS_TOKEN is not set. Copy .env.example to .env.local and paste your TMDB API Read Access Token (on Railway or another host, add it as a variable in the service settings).",
     );
   }
 
