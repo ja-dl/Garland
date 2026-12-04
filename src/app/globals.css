@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/*
+ * Themes. Components are written once with the dark palette (bg-zinc-950,
+ * text-amber-300, …); the light theme swaps the values behind those color
+ * variables with light-dark(), which follows the root's color-scheme:
+ *   no data-theme → follows the OS ("System"); data-theme="light"/"dark" → forced.
+ * The inline script in layout.tsx sets data-theme before first paint.
+ * Values are Tailwind's own palette: light-dark(<light>, <dark>).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Neutrals: the zinc scale is mirrored for light. */
+  --color-zinc-50: light-dark(oklch(14.1% 0.005 285.823), oklch(98.5% 0 0));
+  --color-zinc-100: light-dark(oklch(21% 0.006 285.885), oklch(96.7% 0.001 286.375));
+  --color-zinc-200: light-dark(oklch(27.4% 0.006 286.033), oklch(92% 0.004 286.32));
+  --color-zinc-300: light-dark(oklch(37% 0.013 285.805), oklch(87.1% 0.006 286.286));
+  --color-zinc-400: light-dark(oklch(44.2% 0.017 285.786), oklch(70.5% 0.015 286.067));
+  --color-zinc-500: light-dark(oklch(52% 0.016 285.938), oklch(55.2% 0.016 285.938));
+  --color-zinc-600: light-dark(oklch(70.5% 0.015 286.067), oklch(44.2% 0.017 285.786));
+  --color-zinc-700: light-dark(oklch(85% 0.006 286.286), oklch(37% 0.013 285.805));
+  --color-zinc-800: light-dark(oklch(92% 0.004 286.32), oklch(27.4% 0.006 286.033));
+  --color-zinc-900: light-dark(oklch(95.5% 0.002 286.375), oklch(21% 0.006 285.885));
+  --color-zinc-950: light-dark(oklch(99% 0 0), oklch(14.1% 0.005 285.823));
+  --color-white: light-dark(#000, #fff);
+  --color-black: light-dark(#fff, #000);
+
+  /* Accents: the light tints used on dark become deep shades on light. */
+  --color-amber-100: light-dark(oklch(41.4% 0.112 45.904), oklch(96.2% 0.059 95.617));
+  --color-amber-200: light-dark(oklch(47.3% 0.137 46.201), oklch(92.4% 0.12 95.746));
+  --color-amber-300: light-dark(oklch(55.5% 0.163 48.998), oklch(87.9% 0.169 91.605));
+  --color-red-200: light-dark(oklch(44.4% 0.177 26.899), oklch(88.5% 0.062 18.334));
+  --color-red-300: light-dark(oklch(50.5% 0.213 27.518), oklch(80.8% 0.114 19.571));
+  --color-red-400: light-dark(oklch(57.7% 0.245 27.325), oklch(70.4% 0.191 22.216));
+  --color-emerald-200: light-dark(oklch(43.2% 0.095 166.913), oklch(90.5% 0.093 164.15));
+  --color-emerald-400: light-dark(oklch(50.8% 0.118 165.612), oklch(76.5% 0.177 163.223));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-zinc-950);
+  color: var(--color-zinc-100);
+}
