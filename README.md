@@ -93,8 +93,10 @@ preferences and profile picture are kept apart in the database. Visitors never n
 
 Things to know:
 
-- Each push to the GitHub branch redeploys. With a volume attached, Railway stops the old copy before
-  starting the new one, so there are a few seconds of downtime per deploy. Data is kept.
+- After pushing to GitHub, check the service's **Deployments** tab. If the newest commit isn't listed,
+  use **Deploy latest commit** (⋮ menu, or Ctrl+K → "deploy"); "Redeploy" rebuilds the same old
+  commit. With a volume attached, Railway stops the old copy before starting the new one, so there
+  are a few seconds of downtime per deploy. Data is kept.
 - Keep **one replica** (Railway's default): the database is a single file, and replicas can't share a
   volume.
 - Back up the volume now and then (Railway has volume backups in the service's settings).
