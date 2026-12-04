@@ -3,6 +3,17 @@
 Browse and search movies from [The Movie Database (TMDB)](https://www.themoviedb.org/).
 Built with Next.js 16 (App Router, Cache Components), React 19, TypeScript and Tailwind CSS 4.
 
+## Using Garland
+
+**To use Garland, just open the site and sign up.** No TMDB account or token is needed: the site's
+owner sets one token on the server, and it never reaches visitors' browsers.
+
+<!-- Replace with your Railway address once it's live, e.g. https://garland-production.up.railway.app -->
+Live site: _not published yet_
+
+The rest of this README is for running your own copy of Garland, which needs your own free TMDB
+token. (Tokens must not be shared or committed: anyone holding one can use it as its owner.)
+
 ## Requirements
 
 - **Node.js 22.13 or newer** (the database uses Node's built-in `node:sqlite`); `.nvmrc` pins
