@@ -20,12 +20,26 @@ export function enabledProviders(): Provider[] {
 }
 
 /**
- * Public origin for redirect URIs: APP_URL if set, else the domain Railway
- * assigned, else the address the request came in on.
+ * Public origin for redirect URIs, by priority: APP_URL; the domain Railway
+ * assigned; the public address a proxy reports (X-Forwarded-Host/-Proto);
+ * else the address the request came in on.
+ *
+ * Behind a proxy (Railway, Render, nginx…) Next.js sees its internal address
+ * (e.g. http://localhost:8080), so the forwarded headers are needed. They only
+ * affect where this same visitor's browser is sent back to.
  */
-export function appOrigin(requestOrigin: string) {
+export function appOrigin(request: Request & { nextUrl: URL }) {
   const railway = process.env.RAILWAY_PUBLIC_DOMAIN;
-  return (process.env.APP_URL || (railway ? `https://${railway}` : requestOrigin)).replace(/\/$/, "");
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
+  if (railway) return `https://${railway}`;
+
+  const first = (value: string | null) => value?.split(",")[0].trim() || null;
+  const host = first(request.headers.get("x-forwarded-host"));
+  if (host && /^[a-z0-9.-]+(:\d+)?$/i.test(host)) {
+    const proto = first(request.headers.get("x-forwarded-proto")) === "http" ? "http" : "https";
+    return `${proto}://${host}`;
+  }
+  return request.nextUrl.origin;
 }
 
 export function callbackUrl(origin: string, provider: Provider) {

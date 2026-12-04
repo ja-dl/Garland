@@ -7,7 +7,7 @@ import { appOrigin, callbackUrl, providerEnabled, saveFlow, tmdbRequestToken } f
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/auth/[provider]/start">) {
   const { provider } = await ctx.params;
-  const origin = appOrigin(request.nextUrl.origin);
+  const origin = appOrigin(request);
   const back = (path: string) => NextResponse.redirect(new URL(path, origin));
 
   if (!isProvider(provider) || !providerEnabled(provider)) return back("/login?error=provider");

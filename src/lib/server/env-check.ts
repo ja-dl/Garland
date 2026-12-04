@@ -36,7 +36,7 @@ export async function checkEnvironment() {
   if (process.env.NODE_ENV === "production") {
     const appUrl = process.env.APP_URL;
     if (!appUrl && process.env.RAILWAY_PUBLIC_DOMAIN) {
-      // appOrigin() falls back to https://RAILWAY_PUBLIC_DOMAIN; nothing to do.
+      // appOrigin() uses https://RAILWAY_PUBLIC_DOMAIN; nothing to do.
     } else if (!appUrl) {
       report(
         "warn",

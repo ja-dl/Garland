@@ -8,7 +8,7 @@ import { appOrigin, completeSignIn, providerEnabled, takeFlow, tmdbAccount, type
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/auth/[provider]/callback">) {
   const { provider } = await ctx.params;
   const params = request.nextUrl.searchParams;
-  const origin = appOrigin(request.nextUrl.origin);
+  const origin = appOrigin(request);
   const go = (path: string) => NextResponse.redirect(new URL(path, origin), 303);
 
   if (!isProvider(provider) || !providerEnabled(provider)) return go("/login?error=provider");
