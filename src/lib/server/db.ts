@@ -2,10 +2,10 @@ import "server-only";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { databasePath } from "./db-path";
 
 // SQLite file holding accounts, sessions and each user's library.
-// Override the location with DATABASE_PATH (e.g. a mounted volume in production).
-const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "garland.db");
+const DB_PATH = databasePath();
 
 // Each entry upgrades the schema by one version. Only ever append.
 const MIGRATIONS = [

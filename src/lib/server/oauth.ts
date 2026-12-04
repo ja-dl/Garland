@@ -18,9 +18,13 @@ export function enabledProviders(): Provider[] {
   return PROVIDER_IDS.filter(providerEnabled);
 }
 
-/** Public origin for redirect URIs. Set APP_URL in production (behind proxies). */
+/**
+ * Public origin for redirect URIs: APP_URL if set, else the domain Railway
+ * assigned, else the address the request came in on.
+ */
 export function appOrigin(requestOrigin: string) {
-  return (process.env.APP_URL || requestOrigin).replace(/\/$/, "");
+  const railway = process.env.RAILWAY_PUBLIC_DOMAIN;
+  return (process.env.APP_URL || (railway ? `https://${railway}` : requestOrigin)).replace(/\/$/, "");
 }
 
 export function callbackUrl(origin: string, provider: Provider) {
