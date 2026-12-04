@@ -11,6 +11,8 @@ import {
   type Paged,
 } from "./movie-types";
 
+import { looksLikeApiKey, tmdbToken, tokenProblem } from "./tmdb-token";
+
 export * from "./movie-types";
 
 const API_BASE = "https://api.themoviedb.org/3";
@@ -28,12 +30,8 @@ export class TmdbError extends Error {
 type Params = Record<string, string | number | undefined>;
 
 async function tmdb<T>(path: string, params: Params = {}): Promise<T> {
-  const token = process.env.TMDB_ACCESS_TOKEN;
-  if (!token) {
-    throw new Error(
-      "TMDB_ACCESS_TOKEN is not set. Copy .env.example to .env.local and paste your TMDB API Read Access Token (on Railway or another host, add it as a variable in the service settings).",
-    );
-  }
+  const token = tmdbToken();
+  if (!token || looksLikeApiKey(token)) throw new Error(tokenProblem(token));
 
   const url = new URL(API_BASE + path);
   url.searchParams.set("language", "en-US");
@@ -45,7 +43,8 @@ async function tmdb<T>(path: string, params: Params = {}): Promise<T> {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
   });
   if (!res.ok) {
-    throw new TmdbError(`TMDB ${path} responded ${res.status}`, res.status);
+    const detail = res.status === 401 ? `: ${tokenProblem(token)}` : "";
+    throw new TmdbError(`TMDB ${path} responded ${res.status}${detail}`, res.status);
   }
   return res.json() as Promise<T>;
 }

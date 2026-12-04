@@ -1,4 +1,5 @@
 // Startup checks, called from src/instrumentation.ts. Never prints secrets.
+import { looksLikeApiKey, tmdbToken, tokenProblem } from "../tmdb-token";
 import { databasePath } from "./db-path";
 
 const SETUP_HINT = "See .env.example and the README's Setup section.";
@@ -17,15 +18,9 @@ export async function checkEnvironment() {
     report("error", `Node.js ${process.versions.node} is too old. Garland needs Node.js 22.13 or newer.`);
   }
 
-  const token = process.env.TMDB_ACCESS_TOKEN?.trim();
-  if (!token) {
-    report("error", `TMDB_ACCESS_TOKEN is not set, so no movies can load. ${SETUP_HINT}`);
-  } else if (/^[0-9a-f]{32}$/i.test(token)) {
-    // The short "API Key" sits next to the token on TMDB's settings page.
-    report(
-      "error",
-      "TMDB_ACCESS_TOKEN looks like TMDB's short API Key. Use the long \"API Read Access Token\" (starts with eyJ) from https://www.themoviedb.org/settings/api instead.",
-    );
+  const token = tmdbToken();
+  if (!token || looksLikeApiKey(token)) {
+    report("error", `${tokenProblem(token)} ${SETUP_HINT}`);
   } else {
     await verifyToken(token);
   }
@@ -61,10 +56,7 @@ async function verifyToken(token: string) {
       signal: AbortSignal.timeout(5000),
     });
     if (res.status === 401) {
-      report(
-        "error",
-        "TMDB rejected TMDB_ACCESS_TOKEN (401). Copy the API Read Access Token again from https://www.themoviedb.org/settings/api.",
-      );
+      report("error", tokenProblem(token));
     } else if (!res.ok) {
       report("warn", `Couldn't confirm the TMDB token (TMDB answered ${res.status}). Movies may not load.`);
     }

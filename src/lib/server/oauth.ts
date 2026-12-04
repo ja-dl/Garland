@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { PROVIDER_IDS, isProvider, type Provider } from "@/lib/providers";
+import { tmdbToken } from "@/lib/tmdb-token";
 import { createSession, getCurrentUser, uniqueUsername } from "./auth";
 import { all, get, run, transaction } from "./db";
 
@@ -10,7 +11,7 @@ import { all, get, run, transaction } from "./db";
 export function providerEnabled(provider: Provider) {
   switch (provider) {
     case "tmdb":
-      return !!process.env.TMDB_ACCESS_TOKEN;
+      return !!tmdbToken();
   }
 }
 
@@ -77,7 +78,7 @@ async function tmdbAuth<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`https://api.themoviedb.org/3${path}`, {
     ...init,
     headers: {
-      Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+      Authorization: `Bearer ${tmdbToken()}`,
       Accept: "application/json",
       "Content-Type": "application/json",
     },
