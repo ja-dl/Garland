@@ -11,7 +11,7 @@ export function tmdbToken(): string | undefined {
   if (!raw) return undefined;
   const token = raw
     .trim()
-    .replace(/^(["'])(.*)\1$/s, "$2") // "…" or '…'
+    .replace(/^(["'])([\s\S]*)\1$/, "$2") // "…" or '…'
     .trim()
     .replace(/^Bearer\s+/i, "")
     .replace(/\s+/g, ""); // line breaks from wrapped pastes
